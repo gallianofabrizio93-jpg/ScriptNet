@@ -1,0 +1,6 @@
+newmtl SN_Black
+Kd 0.5 0.5 0.5
+
+newmtl SN_Screen
+Kd 0.5 0.5 0.5
+

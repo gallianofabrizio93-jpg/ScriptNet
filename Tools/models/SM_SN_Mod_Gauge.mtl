@@ -1,0 +1,12 @@
+newmtl SN_White
+Kd 0.5 0.5 0.5
+
+newmtl SN_Black
+Kd 0.5 0.5 0.5
+
+newmtl SN_Red
+Kd 0.5 0.5 0.5
+
+newmtl SN_Accent
+Kd 0.5 0.5 0.5
+

@@ -1,0 +1,8 @@
+Hier die Lua-5.4-Quellen hineinkopieren (NICHT Lua 5.5 – andere API):
+
+  1. https://www.lua.org/download.html -> neueste lua-5.4.x.tar.gz laden
+  2. Entpacken, den INHALT von lua-5.4.x/src/ hierher kopieren
+     (also lapi.c, lapi.h, lua.h, luaconf.h, ... direkt in diesen Ordner)
+  3. Fertig – ScriptNet.Build.cs findet sie hier, LuaAmalgam.cpp kompiliert sie.
+
+Die Dateien lua.c, luac.c, linit.c usw. duerfen mit drin liegen, sie werden ignoriert.

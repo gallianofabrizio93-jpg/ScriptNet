@@ -1,0 +1,11 @@
+# Gebautes und Zwischenstaende
+Binaries/
+Intermediate/
+Saved/
+__pycache__/
+*.log
+Tools/*_log.txt
+# Grosse Quell-Modelle bleiben nur lokal
+Tools/models_tripo/
+# Niemals Zugangsdaten
+.env
