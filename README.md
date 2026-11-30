@@ -5,6 +5,7 @@ Programmable Lua computers for Satisfactory: build a computer, connect your fact
 - Mod page and download: https://ficsit.app/mod/ScriptNet
 - Game version: Satisfactory 1.2, SML 3.12.1
 - Manual (German): [ANLEITUNG.md](ANLEITUNG.md)
+- Community, questions and bug reports: https://discord.gg/RKhsvv527d
 
 ## Folders
 - `Source/ScriptNet` – C++ source of the mod
