@@ -7,6 +7,9 @@ Programmable Lua computers for Satisfactory: build a computer, connect your fact
 - Manual (German): [ANLEITUNG.md](ANLEITUNG.md)
 - Community, questions and bug reports: https://discord.gg/RKhsvv527d
 
+## Feedback
+This mod is new and actively developed. Bug reports and suggestions are welcome on Discord (`/feedback`).
+
 ## Folders
 - `Source/ScriptNet` – C++ source of the mod
 - `ThirdParty/Lua` – Lua 5.4 (MIT licence, lua.org)
