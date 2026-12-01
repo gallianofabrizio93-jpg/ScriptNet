@@ -1,4 +1,5 @@
 #include "ScriptNetScreen.h"
+#include "ScriptNetLoc.h"
 #include "ScriptNetNetwork.h"
 #include "ScriptNetAdapter.h"
 
@@ -126,8 +127,8 @@ FText AScriptNetScreen::GetLookAtDecription_Implementation(AFGCharacterPlayer* b
 {
 	AScriptNetScreen* M = const_cast<AScriptNetScreen*>(this)->GetMaster();
 	return FText::FromString(M && M->bAuto
-		? TEXT("Grosser Bildschirm (kein Skript aktiv)")
-		: TEXT("Grosser Bildschirm: antippen"));
+		? SN_T("Grosser Bildschirm (kein Skript aktiv)", "Large Screen (no script active)")
+		: SN_T("Grosser Bildschirm: antippen", "Large Screen: tap"));
 }
 
 // =========================================================== Bildschirm-Wand
@@ -368,10 +369,10 @@ void AScriptNetScreen::ShowIdle()
 	WallBuffer->bHold = false;
 	WallBuffer->Clear();
 	WallBuffer->ClearShapes();
-	Put(2, 2, TEXT("SCRIPTNET BILDSCHIRM"), ScrYellow);
-	Put(2, 4, TEXT("Kein Skript schreibt auf diesen Bildschirm."), ScrGrey);
-	Put(2, 5, TEXT("Am Computer z. B. die Vorlage"), ScrGrey);
-	Put(2, 6, TEXT("\"Produktionsuebersicht\" laden und starten."), ScrGrey);
+	Put(2, 2, SN_T("SCRIPTNET BILDSCHIRM", "SCRIPTNET SCREEN"), ScrYellow);
+	Put(2, 4, SN_T("Kein Skript schreibt auf diesen Bildschirm.", "No script is drawing on this screen."), ScrGrey);
+	Put(2, 5, SN_T("Am Computer z. B. die Vorlage", "At the computer, load a template such as"), ScrGrey);
+	Put(2, 6, SN_T("\"Produktionsuebersicht\" laden und starten.", "\"Produktionsuebersicht\" (production overview) and start it."), ScrGrey);
 }
 
 // =========================================================== Auto-Uebersicht

@@ -1,4 +1,5 @@
 #include "ScriptNetHandheld.h"
+#include "ScriptNetLoc.h"
 #include "ScriptNetTextGrid.h"
 #include "ScriptNetNetwork.h"
 #include "ScriptNetAdapter.h"
@@ -240,17 +241,17 @@ void AScriptNetHandheld::Refresh()
 	const int32 W = B.Width;
 	B.Clear();
 	B.Fill(0, 0, W, 1, TEXT(' '), HWhite, FLinearColor(0.02f, 0.12f, 0.25f, 1.f));
-	B.Print(1, 0, TEXT("SCRIPTNET HANDCOMPUTER"), HWhite);
+	B.Print(1, 0, SN_T("SCRIPTNET HANDCOMPUTER", "SCRIPTNET HAND-HELD"), HWhite);
 
 	float Dist = 0.f;
 	AFGBuildable* Aim = FindAimed(Dist);
 	if (!Aim)
 	{
-		B.Print(1, 2, TEXT("Auf ein Geraet oder eine"), HGrey);
-		B.Print(1, 3, TEXT("Maschine zielen ..."), HGrey);
+		B.Print(1, 2, SN_T("Auf ein Geraet oder eine", "Aim at a device or"), HGrey);
+		B.Print(1, 3, SN_T("Maschine zielen ...", "a machine ..."), HGrey);
 		// Hilfe zur Fehlersuche: trifft der Zielstrahl ueberhaupt etwas?
-		if (Dist > 0.f) B.Print(1, 5, FString::Printf(TEXT("Treffer in %.0f m - kein Geraet"), Dist / 100.f), HGrey);
-		else B.Print(1, 5, TEXT("Kein Treffer in Reichweite"), HGrey);
+		if (Dist > 0.f) B.Print(1, 5, (ScriptNetLoc::IsGerman() ? FString::Printf(TEXT("Treffer in %.0f m - kein Geraet"), Dist / 100.f) : FString::Printf(TEXT("Hit at %.0f m - no device"), Dist / 100.f)), HGrey);
+		else B.Print(1, 5, SN_T("Kein Treffer in Reichweite", "Nothing in range"), HGrey);
 		Grid->MarkChanged();
 		return;
 	}
@@ -275,11 +276,11 @@ void AScriptNetHandheld::Refresh()
 	}
 	else if (ScriptNetNetwork::FindConnector(Aim))
 	{
-		B.Print(1, Row++, TEXT("ScriptNet-Geraet"), HBlue);
+		B.Print(1, Row++, SN_T("ScriptNet-Geraet", "ScriptNet device"), HBlue);
 	}
 	else
 	{
-		B.Print(1, Row++, TEXT("Adapter:  keiner"), HYellow);
+		B.Print(1, Row++, SN_T("Adapter:  keiner", "Adapter:  none"), HYellow);
 	}
 
 	// Netzwerk: vom Adapter bzw. vom Geraet aus
@@ -290,16 +291,16 @@ void AScriptNetHandheld::Refresh()
 		Net.Build(NetStart, GetWorld()->GetTimeSeconds());
 		if (Net.HasComputer())
 		{
-			B.Print(1, Row++, FString::Printf(TEXT("Netzwerk: %d Geraete, Computer"), Net.Devices.Num()), HGreen);
+			B.Print(1, Row++, (ScriptNetLoc::IsGerman() ? FString::Printf(TEXT("Netzwerk: %d Geraete, Computer"), Net.Devices.Num()) : FString::Printf(TEXT("Network:  %d devices, computer"), Net.Devices.Num())), HGreen);
 		}
 		else
 		{
-			B.Print(1, Row++, FString::Printf(TEXT("Netzwerk: %d Geraete, KEIN PC"), Net.Devices.Num()), Net.Devices.Num() > 1 ? HYellow : HRed);
+			B.Print(1, Row++, (ScriptNetLoc::IsGerman() ? FString::Printf(TEXT("Netzwerk: %d Geraete, KEIN PC"), Net.Devices.Num()) : FString::Printf(TEXT("Network:  %d devices, NO PC"), Net.Devices.Num())), Net.Devices.Num() > 1 ? HYellow : HRed);
 		}
 	}
 	else
 	{
-		B.Print(1, Row++, TEXT("Netzwerk: nicht verbunden"), HGrey);
+		B.Print(1, Row++, SN_T("Netzwerk: nicht verbunden", "Network:  not connected"), HGrey);
 	}
 
 	// Zustand der Maschine / des Lagers
@@ -312,17 +313,17 @@ void AScriptNetHandheld::Refresh()
 		B.Print(1, Row++, TEXT("Status:   ") + HCut(I.Status, W - 12), bGood ? HGreen : (I.bPaused ? HYellow : HRed));
 		if (I.bFactory)
 		{
-			if (!I.Product.IsEmpty()) B.Print(1, Row++, TEXT("Produkt:  ") + HCut(I.Product, W - 12), HWhite);
-			B.Print(1, Row++, FString::Printf(TEXT("Ist/Soll: %.1f / %.1f pro min"), I.ActualPerMin, I.TargetPerMin), HWhite);
-			B.Print(1, Row++, FString::Printf(TEXT("Leistung: %.0f %%"), I.Productivity), I.Productivity >= 90.f ? HGreen : (I.Productivity >= 50.f ? HYellow : HRed));
-			if (I.Missing.Num() > 0 && Row < B.Height) B.Print(1, Row++, TEXT("Fehlt:    ") + HCut(I.Missing[0], W - 12), HRed);
+			if (!I.Product.IsEmpty()) B.Print(1, Row++, FString(SN_T("Produkt:  ", "Product:  ")) + HCut(I.Product, W - 12), HWhite);
+			B.Print(1, Row++, (ScriptNetLoc::IsGerman() ? FString::Printf(TEXT("Ist/Soll: %.1f / %.1f pro min"), I.ActualPerMin, I.TargetPerMin) : FString::Printf(TEXT("Rate:     %.1f / %.1f per min"), I.ActualPerMin, I.TargetPerMin)), HWhite);
+			B.Print(1, Row++, (ScriptNetLoc::IsGerman() ? FString::Printf(TEXT("Leistung: %.0f %%"), I.Productivity) : FString::Printf(TEXT("Output:   %.0f %%"), I.Productivity)), I.Productivity >= 90.f ? HGreen : (I.Productivity >= 50.f ? HYellow : HRed));
+			if (I.Missing.Num() > 0 && Row < B.Height) B.Print(1, Row++, FString(SN_T("Fehlt:    ", "Missing:  ")) + HCut(I.Missing[0], W - 12), HRed);
 		}
 		else if (I.StockMax > 0.f)
 		{
-			const FString Content = I.Stock.Num() ? I.Stock[0].Name : FString(TEXT("leer"));
-			B.Print(1, Row++, TEXT("Inhalt:   ") + HCut(Content, W - 12), HWhite);
-			B.Print(1, Row++, FString::Printf(TEXT("Menge:    %.0f / %.0f"), I.StockTotal, I.StockMax), HWhite);
-			B.Print(1, Row++, FString::Printf(TEXT("Fuellung: %d %%"), FMath::RoundToInt(I.Fill * 100.f)), HBlue);
+			const FString Content = I.Stock.Num() ? I.Stock[0].Name : FString(SN_T("leer", "empty"));
+			B.Print(1, Row++, FString(SN_T("Inhalt:   ", "Content:  ")) + HCut(Content, W - 12), HWhite);
+			B.Print(1, Row++, (ScriptNetLoc::IsGerman() ? FString::Printf(TEXT("Menge:    %.0f / %.0f"), I.StockTotal, I.StockMax) : FString::Printf(TEXT("Amount:   %.0f / %.0f"), I.StockTotal, I.StockMax)), HWhite);
+			B.Print(1, Row++, (ScriptNetLoc::IsGerman() ? FString::Printf(TEXT("Fuellung: %d %%"), FMath::RoundToInt(I.Fill * 100.f)) : FString::Printf(TEXT("Fill:     %d %%"), FMath::RoundToInt(I.Fill * 100.f))), HBlue);
 		}
 	}
 	// Eigener Name (falls vergeben) und Bedienhinweis in der letzten Zeile
@@ -332,7 +333,7 @@ void AScriptNetHandheld::Refresh()
 		FString Nick;
 		for (AScriptNetComputer* C : Computers) { Nick = C->GetNickOf(Subject); if (!Nick.IsEmpty()) break; }
 		if (!Nick.IsEmpty()) B.Print(1, 1, HCut(TEXT("\"") + Nick + TEXT("\""), W - 2), HYellow);
-		B.Print(1, B.Height - 1, TEXT("Linksklick: Name vergeben"), HGrey);
+		B.Print(1, B.Height - 1, SN_T("Linksklick: Name vergeben", "Left click: set name"), HGrey);
 	}
 	Grid->MarkChanged();
 }

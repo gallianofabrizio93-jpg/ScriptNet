@@ -1,8 +1,8 @@
 {
 	"FileVersion": 3,
 	"Version": 1,
-	"VersionName": "1.0.0",
-	"SemVersion": "1.0.0",
+	"VersionName": "1.1.0",
+	"SemVersion": "1.1.0",
 	"FriendlyName": "ScriptNet",
 	"Description": "Programmable Lua computers: read and control machines, storage, splitters, power and trains by script. / Programmierbare Lua-Computer: Maschinen, Lager, Splitter, Strom und Zuege per Skript steuern.",
 	"Category": "Modding",

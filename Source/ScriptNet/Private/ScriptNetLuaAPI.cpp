@@ -12,6 +12,7 @@
 #include "ScriptNetScanner.h"
 #include "ScriptNetSplitter.h"
 #include "ScriptNetDevices.h"
+#include "ScriptNetLoc.h"
 #include "Buildables/FGBuildablePipelinePump.h"
 #include "Buildables/FGBuildablePowerStorage.h"
 #include "Buildables/FGBuildableRailroadSignal.h"
@@ -223,8 +224,11 @@ namespace
 
 	bool BuildableMatches(AFGBuildable* B, const FString& Pattern)
 	{
+		const FString Display = ItemDisplayName(B->GetBuiltWithDescriptor());
+		// auch der Name in der anderen Sprache passt, damit Skripte auf Deutsch und Englisch gleich laufen
 		return B->GetClass()->GetName().Contains(Pattern, ESearchCase::IgnoreCase)
-			|| ItemDisplayName(B->GetBuiltWithDescriptor()).Contains(Pattern, ESearchCase::IgnoreCase)
+			|| Display.Contains(Pattern, ESearchCase::IgnoreCase)
+			|| ScriptNetLoc::OtherLanguage(Display).Contains(Pattern, ESearchCase::IgnoreCase)
 			|| BuildingTagOf(B).Contains(Pattern, ESearchCase::IgnoreCase);
 	}
 

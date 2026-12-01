@@ -1036,3 +1036,9 @@ try:
     exec(open(os.path.join(HERE, "setup_category.py"), encoding="utf-8").read(), {"__file__": os.path.join(HERE, "setup_category.py")})
 except Exception:
     pass
+
+# Gestaffelte Freischaltungen und neue Baukosten (ueberschreibt die Kosten von oben)
+try:
+    exec(open(os.path.join(HERE, "setup_tiers.py"), encoding="utf-8").read(), {"__file__": os.path.join(HERE, "setup_tiers.py")})
+except Exception:
+    pass

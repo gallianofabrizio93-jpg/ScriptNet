@@ -3,6 +3,7 @@
 #include "ScriptNetAdapter.h"
 #include "ScriptNetNetwork.h"
 #include "ScriptNetTemplates.h"
+#include "ScriptNetLoc.h"
 
 #include "Blueprint/WidgetTree.h"
 #include "Components/Border.h"
@@ -276,12 +277,12 @@ void UScriptNetComputerWidget::BuildDefaultLayout()
 	UHorizontalBox* Header = Tree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
 	AddToRow(Header, MakeLabel(Tree, TEXT("SCRIPTNET COMPUTER"), ColOrange, 16), true);
 	RunLamp = MakeLamp(Tree, Header);
-	StatusText = MakeLabel(Tree, TEXT("Gestoppt"), FLinearColor::White, 13);
+	StatusText = MakeLabel(Tree, SN_T("Gestoppt", "Stopped"), FLinearColor::White, 13);
 	AddToRow(Header, StatusText);
 	AddToRow(Header, Tree->ConstructWidget<USpacer>(USpacer::StaticClass()));
 	ErrorLamp = MakeLamp(Tree, Header);
 	UTextBlock* ErrLabel = nullptr;
-	ErrorButton = MakeButton(Tree, TEXT("kein Fehler"), FLinearColor(0.1f, 0.1f, 0.1f), &ErrLabel, 12);
+	ErrorButton = MakeButton(Tree, SN_T("kein Fehler", "no error"), FLinearColor(0.1f, 0.1f, 0.1f), &ErrLabel, 12);
 	ErrorText = ErrLabel;
 	AddToRow(Header, ErrorButton);
 	CloseButton = MakeButton(Tree, TEXT(" X "), FLinearColor(0.5f, 0.1f, 0.1f), nullptr, 14);
@@ -308,7 +309,7 @@ void UScriptNetComputerWidget::BuildDefaultLayout()
 	AddToRow(Tabs, AddTabButton);
 	AddToRow(Tabs, Tree->ConstructWidget<USpacer>(USpacer::StaticClass()), true);
 	UTextBlock* LangLabel = nullptr;
-	HelpLangButton = MakeButton(Tree, TEXT("English"), FLinearColor(0.15f, 0.25f, 0.4f), &LangLabel, 13);
+	HelpLangButton = MakeButton(Tree, ScriptNetLoc::IsGerman() ? TEXT("English") : TEXT("Deutsch"), FLinearColor(0.15f, 0.25f, 0.4f), &LangLabel, 13);
 	HelpLangLabel = LangLabel;
 	HelpLangButton->SetVisibility(ESlateVisibility::Collapsed);
 	AddToRow(Tabs, HelpLangButton);
@@ -325,7 +326,7 @@ void UScriptNetComputerWidget::BuildDefaultLayout()
 	USizeBox* DevSize = Tree->ConstructWidget<USizeBox>(USizeBox::StaticClass());
 	DevSize->SetWidthOverride(290.f);
 	UVerticalBox* DevColumn = Tree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
-	DevColumn->AddChildToVerticalBox(MakeLabel(Tree, TEXT("GERAETE  (Klick fuegt ein)"), ColOrange, 11))->SetPadding(FMargin(0.f, 0.f, 0.f, 4.f));
+	DevColumn->AddChildToVerticalBox(MakeLabel(Tree, SN_T("GERAETE  (Klick fuegt ein)", "DEVICES  (click to insert)"), ColOrange, 11))->SetPadding(FMargin(0.f, 0.f, 0.f, 4.f));
 	UScrollBox* DevScroll = Tree->ConstructWidget<UScrollBox>(UScrollBox::StaticClass());
 	DeviceList = Tree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
 	DevScroll->AddChild(DeviceList);
@@ -348,7 +349,7 @@ void UScriptNetComputerWidget::BuildDefaultLayout()
 	CodeBox->WidgetStyle.SetFont(CodeFont);
 	PRAGMA_ENABLE_DEPRECATION_WARNINGS
 	CodeBox->SetFont(CodeFont);
-	CodeBox->SetHintText(FText::FromString(TEXT("-- Lua-Code hier eingeben, z.B.\nprint(\"Hallo Fabrik\")")));
+	CodeBox->SetHintText(FText::FromString(SN_T("-- Lua-Code hier eingeben, z.B.\nprint(\"Hallo Fabrik\")", "-- Enter Lua code here, e.g.\nprint(\"Hello factory\")")));
 	CodeScroll->AddChild(CodeBox);
 	CodeFrame->AddChild(CodeScroll);
 	CodeFrameWidget = CodeFrame;
@@ -361,7 +362,8 @@ void UScriptNetComputerWidget::BuildDefaultLayout()
 	HelpFrame->SetPadding(FMargin(10.f));
 	UScrollBox* HelpScroll = Tree->ConstructWidget<UScrollBox>(UScrollBox::StaticClass());
 	UTextBlock* Help = Tree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass());
-	Help->SetText(FText::FromString(HelpText));
+	bHelpEnglish = !ScriptNetLoc::IsGerman();
+	Help->SetText(FText::FromString(bHelpEnglish ? HelpTextEn : HelpText));
 	Help->SetColorAndOpacity(FSlateColor(FLinearColor(0.85f, 0.9f, 1.f)));
 	Help->SetFont(FCoreStyle::GetDefaultFontStyle("Mono", 13));
 	HelpScroll->AddChild(Help);
@@ -385,22 +387,22 @@ void UScriptNetComputerWidget::BuildDefaultLayout()
 	NameSize->SetWidthOverride(160.f);
 	NameSize->AddChild(NameBox);
 	AddToRow(Buttons, NameSize);
-	RemoveTabButton = MakeButton(Tree, TEXT("Programm loeschen"), FLinearColor(0.3f, 0.1f, 0.1f), nullptr, 12);
+	RemoveTabButton = MakeButton(Tree, SN_T("Programm loeschen", "Delete program"), FLinearColor(0.3f, 0.1f, 0.1f), nullptr, 12);
 	AddToRow(Buttons, RemoveTabButton);
 	AddToRow(Buttons, Tree->ConstructWidget<USpacer>(USpacer::StaticClass()), true);
-	AddToRow(Buttons, MakeLabel(Tree, TEXT("Datei:"), FLinearColor::White));
+	AddToRow(Buttons, MakeLabel(Tree, SN_T("Datei:", "File:"), FLinearColor::White));
 	FileNameBox = Tree->ConstructWidget<UEditableTextBox>(UEditableTextBox::StaticClass());
-	FileNameBox->SetHintText(FText::FromString(TEXT("z.B. zentrallager (braucht SSD)")));
+	FileNameBox->SetHintText(FText::FromString(SN_T("z.B. zentrallager (braucht SSD)", "e.g. mainstorage (needs SSD)")));
 	StyleEntry(FileNameBox);
 	USizeBox* FileSize = Tree->ConstructWidget<USizeBox>(USizeBox::StaticClass());
 	FileSize->SetWidthOverride(170.f);
 	FileSize->AddChild(FileNameBox);
 	AddToRow(Buttons, FileSize);
-	LoadButton = MakeButton(Tree, TEXT("Laden"), FLinearColor(0.15f, 0.25f, 0.4f), nullptr, 14);
+	LoadButton = MakeButton(Tree, SN_T("Laden", "Load"), FLinearColor(0.15f, 0.25f, 0.4f), nullptr, 14);
 	AddToRow(Buttons, LoadButton);
 	// Fertige Vorlagen
 	TemplateBox = Tree->ConstructWidget<UComboBoxString>(UComboBoxString::StaticClass());
-	TemplateBox->AddOption(TEXT("Vorlage laden ..."));
+	TemplateBox->AddOption(SN_T("Vorlage laden ...", "Load template ..."));
 	for (const FScriptNetTemplate& T : ScriptNetTemplates::Get()) TemplateBox->AddOption(T.Title);
 	TemplateBox->SetSelectedIndex(0);
 	USizeBox* TplSize = Tree->ConstructWidget<USizeBox>(USizeBox::StaticClass());
@@ -409,7 +411,7 @@ void UScriptNetComputerWidget::BuildDefaultLayout()
 	AddToRow(Buttons, TplSize);
 	RunButton = MakeButton(Tree, TEXT("  Start  "), FLinearColor(0.1f, 0.4f, 0.15f), nullptr, 15);
 	AddToRow(Buttons, RunButton);
-	StopButton = MakeButton(Tree, TEXT("  Stopp  "), FLinearColor(0.45f, 0.12f, 0.1f), nullptr, 15);
+	StopButton = MakeButton(Tree, SN_T("  Stopp  ", "  Stop  "), FLinearColor(0.45f, 0.12f, 0.1f), nullptr, 15);
 	AddToRow(Buttons, StopButton);
 	Column->AddChildToVerticalBox(Buttons)->SetPadding(FMargin(0.f, 0.f, 0.f, 8.f));
 
@@ -560,7 +562,9 @@ void UScriptNetComputerWidget::OnAddTabClicked()
 	const int32 New = Computer->AddProgram();
 	if (New < 0)
 	{
-		Computer->AppendLog(FString::Printf(TEXT("[Hinweis] Mehr als %d Programme gehen nicht."), AScriptNetComputer::MaxPrograms));
+		Computer->AppendLog(ScriptNetLoc::IsGerman()
+			? FString::Printf(TEXT("[Hinweis] Mehr als %d Programme gehen nicht."), AScriptNetComputer::MaxPrograms)
+			: FString::Printf(TEXT("[Note] More than %d programs are not possible."), AScriptNetComputer::MaxPrograms));
 		return;
 	}
 	CurTab = New;
@@ -576,7 +580,7 @@ void UScriptNetComputerWidget::OnRemoveTabClicked()
 	if (!Computer.IsValid()) return;
 	if (Computer->GetProgramCount() <= 1)
 	{
-		Computer->AppendLog(TEXT("[Hinweis] Das letzte Programm bleibt. Zum Leeren einfach den Code loeschen."));
+		Computer->AppendLog(SN_T("[Hinweis] Das letzte Programm bleibt. Zum Leeren einfach den Code loeschen.", "[Note] The last program stays. To empty it, just delete the code."));
 		return;
 	}
 	Computer->RemoveProgram(CurTab);
@@ -671,7 +675,7 @@ void UScriptNetComputerWidget::RefreshTabs()
 		const bool bErr = !bRun && !Computer->GetProgramError(i).IsEmpty();
 		if (TabLabels.IsValidIndex(i) && TabLabels[i])
 		{
-			TabLabels[i]->SetText(FText::FromString(FString::Printf(TEXT(" %s %s "), *Computer->GetProgramName(i), bRun ? TEXT("[an]") : (bErr ? TEXT("[!]") : TEXT("")))));
+			TabLabels[i]->SetText(FText::FromString(FString::Printf(TEXT(" %s %s "), *Computer->GetProgramName(i), bRun ? SN_T("[an]", "[on]") : (bErr ? TEXT("[!]") : TEXT("")))));
 			TabLabels[i]->SetColorAndOpacity(FSlateColor(bRun ? ColGreen : (bErr ? ColRed : FLinearColor::White)));
 		}
 	}
@@ -688,8 +692,9 @@ void UScriptNetComputerWidget::RefreshStatus()
 	if (StatusText)
 	{
 		const int32 All = Computer->CountRunning();
-		StatusText->SetText(FText::FromString(FString::Printf(TEXT("%s  (%d von %d Programmen laufen)"),
-			bRunning ? TEXT("Laeuft") : TEXT("Gestoppt"), All, Computer->GetProgramCount())));
+		StatusText->SetText(FText::FromString(ScriptNetLoc::IsGerman()
+			? FString::Printf(TEXT("%s  (%d von %d Programmen laufen)"), bRunning ? TEXT("Laeuft") : TEXT("Gestoppt"), All, Computer->GetProgramCount())
+			: FString::Printf(TEXT("%s  (%d of %d programs running)"), bRunning ? TEXT("Running") : TEXT("Stopped"), All, Computer->GetProgramCount())));
 		StatusText->SetColorAndOpacity(FSlateColor(bRunning ? ColGreen : FLinearColor(0.8f, 0.8f, 0.8f)));
 	}
 	if (RunLamp) RunLamp->SetBrushColor(bRunning ? ColGreen : ColLampOff);
@@ -697,8 +702,8 @@ void UScriptNetComputerWidget::RefreshStatus()
 	if (ErrorLamp) ErrorLamp->SetBrushColor(bError ? ColRed : ColLampOff);
 	if (ErrorText)
 	{
-		ErrorText->SetText(FText::FromString(!bError ? FString(TEXT("kein Fehler"))
-			: (Line > 0 ? FString::Printf(TEXT("FEHLER in Zeile %d  (Klick springt hin)"), Line) : FString(TEXT("FEHLER (siehe Terminal)")))));
+		ErrorText->SetText(FText::FromString(!bError ? FString(SN_T("kein Fehler", "no error"))
+			: (Line > 0 ? (ScriptNetLoc::IsGerman() ? FString::Printf(TEXT("FEHLER in Zeile %d  (Klick springt hin)"), Line) : FString::Printf(TEXT("ERROR in line %d  (click to jump)"), Line)) : FString(SN_T("FEHLER (siehe Terminal)", "ERROR (see terminal)")))));
 		ErrorText->SetColorAndOpacity(FSlateColor(bError ? ColRed : ColGrey));
 	}
 	// neue Fehlerzeile: einmal automatisch hinspringen
@@ -731,7 +736,7 @@ void UScriptNetComputerWidget::RefreshDevices(bool bForce)
 		if (T) ScriptNetStats::GetInfo(T, I, 0.f);
 		const FString Nick = T ? Computer->GetNickOf(T) : FString();
 		FEntry E;
-		const FString What = !T ? FString(TEXT("(frei)")) : ((I.Product.IsEmpty() || I.Product == TEXT("MW")) ? I.Name : I.Product);
+		const FString What = !T ? FString(SN_T("(frei)", "(free)")) : ((I.Product.IsEmpty() || I.Product == TEXT("MW")) ? I.Name : I.Product);
 		E.bNamed = !Nick.IsEmpty();
 		E.Label = E.bNamed ? FString::Printf(TEXT("A%d  %s  \"%s\""), A->GetNumber(), *What.Left(16), *Nick.Left(18))
 			: FString::Printf(TEXT("A%d  %s"), A->GetNumber(), *What.Left(30));
@@ -747,7 +752,7 @@ void UScriptNetComputerWidget::RefreshDevices(bool bForce)
 	DeviceHandlers.Reset();
 	if (Entries.Num() == 0)
 	{
-		DeviceList->AddChildToVerticalBox(MakeLabel(WidgetTree, TEXT("Keine Adapter im Netzwerk"), ColGrey, 11));
+		DeviceList->AddChildToVerticalBox(MakeLabel(WidgetTree, SN_T("Keine Adapter im Netzwerk", "No adapters in the network"), ColGrey, 11));
 		return;
 	}
 	for (int32 i = 0; i < Entries.Num() && i < 300; ++i)
@@ -801,7 +806,7 @@ void UScriptNetComputerWidget::OnTemplateChosen(FString SelectedItem, ESelectInf
 		{
 			CodeBox->SetText(FText::FromString(T.Code));
 			PushCodeToComputer();
-			if (Computer.IsValid()) Computer->AppendLog(TEXT("[Vorlage geladen] ") + T.Title);
+			if (Computer.IsValid()) Computer->AppendLog(FString(SN_T("[Vorlage geladen] ", "[Template loaded] ")) + T.Title);
 			break;
 		}
 	}

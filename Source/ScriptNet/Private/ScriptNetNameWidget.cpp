@@ -1,4 +1,5 @@
 #include "ScriptNetNameWidget.h"
+#include "ScriptNetLoc.h"
 #include "ScriptNetHandheld.h"
 #include "ScriptNetComputer.h"
 
@@ -82,7 +83,7 @@ void UScriptNetNameWidget::BuildLayout()
 	};
 
 	UHorizontalBox* Head = Tree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
-	TitleText = NText(Tree, TEXT("NAME VERGEBEN"), 20, NOrange);
+	TitleText = NText(Tree, SN_T("NAME VERGEBEN", "SET NAME"), 20, NOrange);
 	{
 		UHorizontalBoxSlot* S = Head->AddChildToHorizontalBox(TitleText);
 		S->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
@@ -107,7 +108,7 @@ void UScriptNetNameWidget::BuildLayout()
 		St.TextStyle.SetFont(FCoreStyle::GetDefaultFontStyle("Regular", 18));
 		Entry->WidgetStyle = St;
 	}
-	Entry->SetHintText(FText::FromString(TEXT("Name eingeben")));
+	Entry->SetHintText(FText::FromString(SN_T("Name eingeben", "Enter name")));
 	{
 		UHorizontalBoxSlot* S = Row->AddChildToHorizontalBox(Entry);
 		S->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
@@ -118,7 +119,7 @@ void UScriptNetNameWidget::BuildLayout()
 	Row->AddChildToHorizontalBox(OkButton);
 	AddV(Row, 6.f);
 
-	AddV(NText(Tree, TEXT("Enter speichert, ESC bricht ab. Leeres Feld loescht den Namen."), 11, NGrey), 0.f);
+	AddV(NText(Tree, SN_T("Enter speichert, ESC bricht ab. Leeres Feld loescht den Namen.", "Enter saves, ESC cancels. An empty field removes the name."), 11, NGrey), 0.f);
 }
 
 void UScriptNetNameWidget::NativeConstruct()
@@ -149,8 +150,9 @@ void UScriptNetNameWidget::NativeConstruct()
 	if (InfoText)
 	{
 		InfoText->SetText(FText::FromString(Computers.Num() > 0
-			? FString::Printf(TEXT("Der Name gilt fuer %d Computer in diesem Netzwerk. Im Skript: net.nick(\"Name\")"), Computers.Num())
-			: FString(TEXT("Dieses Geraet haengt an keinem Computer. Erst per Adapter und Netzwerkkabel verbinden - der Name kann sonst nicht gespeichert werden."))));
+			? (ScriptNetLoc::IsGerman() ? FString::Printf(TEXT("Der Name gilt fuer %d Computer in diesem Netzwerk. Im Skript: net.nick(\"Name\")"), Computers.Num())
+				: FString::Printf(TEXT("The name applies to %d computer(s) in this network. In a script: net.nick(\"name\")"), Computers.Num()))
+			: FString(SN_T("Dieses Geraet haengt an keinem Computer. Erst per Adapter und Netzwerkkabel verbinden - der Name kann sonst nicht gespeichert werden.", "This device is not connected to a computer. Connect it with an adapter and network cable first - otherwise the name cannot be saved."))));
 	}
 	if (Entry)
 	{

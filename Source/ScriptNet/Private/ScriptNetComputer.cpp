@@ -1,4 +1,5 @@
 #include "ScriptNetComputer.h"
+#include "ScriptNetLoc.h"
 #include "ScriptNetLuaRuntime.h"
 #include "ScriptNetRack.h"
 #include "ScriptNetLayout.h"
@@ -76,7 +77,7 @@ void AScriptNetComputer::EnsurePrograms()
 	{
 		// alter Spielstand: einzelnes Skript uebernehmen
 		FScriptNetProgram P;
-		P.Name = TEXT("Programm 1");
+		P.Name = SN_T("Programm 1", "Program 1");
 		P.Code = Code;
 		P.bShouldRun = bShouldRun;
 		Programs.Add(P);
@@ -91,7 +92,7 @@ void AScriptNetComputer::SetProgramName(int32 Index, const FString& Name)
 {
 	if (!Programs.IsValidIndex(Index)) return;
 	FString N = Name.TrimStartAndEnd().Left(24);
-	if (N.IsEmpty()) N = FString::Printf(TEXT("Programm %d"), Index + 1);
+	if (N.IsEmpty()) N = ScriptNetLoc::IsGerman() ? FString::Printf(TEXT("Programm %d"), Index + 1) : FString::Printf(TEXT("Program %d"), Index + 1);
 	Programs[Index].Name = N;
 }
 
@@ -100,7 +101,7 @@ int32 AScriptNetComputer::AddProgram()
 	EnsurePrograms();
 	if (Programs.Num() >= MaxPrograms) return -1;
 	FScriptNetProgram P;
-	P.Name = FString::Printf(TEXT("Programm %d"), Programs.Num() + 1);
+	P.Name = ScriptNetLoc::IsGerman() ? FString::Printf(TEXT("Programm %d"), Programs.Num() + 1) : FString::Printf(TEXT("Program %d"), Programs.Num() + 1);
 	Programs.Add(P);
 	ProgStates.SetNum(Programs.Num());
 	return Programs.Num() - 1;
@@ -204,14 +205,14 @@ void AScriptNetComputer::Tick(float DeltaSeconds)
 			ProgStates[i].LastError = Error;
 			ProgStates[i].ErrorLine = ParseErrorLine(Error);
 			LastError = Error;
-			AppendLog(FString::Printf(TEXT("[Fehler] %s"), *Error));
+			AppendLog(FString(SN_T("[Fehler] ", "[Error] ")) + Error);
 			ProgStates[i].Runtime.Reset();
 			Programs[i].bShouldRun = false;
 			UpdateMonitor();
 		}
 		else if (Result == FScriptNetLuaRuntime::EStep::Finished || R->bStopRequested)
 		{
-			AppendLog(FString::Printf(TEXT("[%s %s]"), *Programs[i].Name, R->bStopRequested ? TEXT("gestoppt") : TEXT("beendet")));
+			AppendLog(FString::Printf(TEXT("[%s %s]"), *Programs[i].Name, R->bStopRequested ? SN_T("gestoppt", "stopped") : SN_T("beendet", "finished")));
 			ProgStates[i].Runtime.Reset();
 			Programs[i].bShouldRun = false;
 			UpdateMonitor();
@@ -242,7 +243,7 @@ void AScriptNetComputer::StartProgram(int32 Index)
 	if (!Programs.IsValidIndex(Index)) return;
 	if (!HasAuthority())
 	{
-		AppendLog(TEXT("[Hinweis] Skripte laufen nur auf dem Host."));
+		AppendLog(SN_T("[Hinweis] Skripte laufen nur auf dem Host.", "[Note] Scripts run on the host only."));
 		return;
 	}
 	FScriptNetProgram& P = Programs[Index];
@@ -256,13 +257,13 @@ void AScriptNetComputer::StartProgram(int32 Index)
 	if (CountRunning() == 0) UsedPanels.Reset();
 	if (!bBuiltInHardware && !ActiveHardware.Rack.IsValid())
 	{
-		AppendLog(TEXT("[Fehler] Kein Hardware-Gehaeuse im Netzwerk. Verbinde es per Netzwerkkabel mit dem Computer (Buchse hinten am PC-Tower)."));
+		AppendLog(SN_T("[Fehler] Kein Hardware-Gehaeuse im Netzwerk. Verbinde es per Netzwerkkabel mit dem Computer (Buchse hinten am PC-Tower).", "[Error] No hardware case in the network. Connect it to the computer with a network cable (socket at the back of the PC tower)."));
 		P.bShouldRun = false;
 		return;
 	}
 	if (ActiveHardware.CPU < 1 || ActiveHardware.RAM < 1)
 	{
-		AppendLog(TEXT("[Fehler] Im Hardware-Gehaeuse fehlt CPU oder RAM."));
+		AppendLog(SN_T("[Fehler] Im Hardware-Gehaeuse fehlt CPU oder RAM.", "[Error] The hardware case has no CPU or no RAM."));
 		P.bShouldRun = false;
 		return;
 	}
@@ -281,7 +282,7 @@ void AScriptNetComputer::StartProgram(int32 Index)
 		S.LastError = Error;
 		S.ErrorLine = ParseErrorLine(Error);
 		LastError = Error;
-		AppendLog(TEXT("[Fehler] ") + Error);
+		AppendLog(FString(SN_T("[Fehler] ", "[Error] ")) + Error);
 		P.bShouldRun = false;
 		return;
 	}
@@ -291,7 +292,7 @@ void AScriptNetComputer::StartProgram(int32 Index)
 	P.bShouldRun = true;
 	LastError.Reset();
 	StartedAt = S.StartedAt;
-	AppendLog(FString::Printf(TEXT("[%s gestartet]"), *P.Name));
+	AppendLog(FString::Printf(TEXT("[%s %s]"), *P.Name, SN_T("gestartet", "started")));
 }
 
 void AScriptNetComputer::StopProgram(int32 Index)
@@ -300,7 +301,7 @@ void AScriptNetComputer::StopProgram(int32 Index)
 	if (ProgStates[Index].Runtime.IsValid())
 	{
 		ProgStates[Index].Runtime.Reset();
-		AppendLog(FString::Printf(TEXT("[%s gestoppt]"), *Programs[Index].Name));
+		AppendLog(FString::Printf(TEXT("[%s %s]"), *Programs[Index].Name, SN_T("gestoppt", "stopped")));
 	}
 	Programs[Index].bShouldRun = false;
 	UpdateMonitor();
@@ -365,7 +366,7 @@ bool AScriptNetComputer::LoadCodeFromFile(const FString& ScriptName, int32 Progr
 	}
 	EnsurePrograms();
 	Programs[Programs.IsValidIndex(ProgramIndex) ? ProgramIndex : 0].Code = Content;
-	AppendLog(FString::Printf(TEXT("[Geladen] %s"), *ScriptName));
+	AppendLog(FString(SN_T("[Geladen] ", "[Loaded] ")) + ScriptName);
 	return true;
 }
 
@@ -421,7 +422,7 @@ void AScriptNetComputer::UpdateMonitor()
 	for (int32 i = Log.Num() - 1; i >= 0 && Lines.Num() < B.Height - 1; --i)
 	{
 		const FString& L = Log[i];
-		const FLinearColor C = L.StartsWith(TEXT("[Fehler]")) ? MonRed
+		const FLinearColor C = (L.StartsWith(TEXT("[Fehler]")) || L.StartsWith(TEXT("[Error]"))) ? MonRed
 			: (L.StartsWith(TEXT("[")) ? MonYellow : MonGreen);
 		TArray<FString> Parts;
 		for (int32 p = 0; p < FMath::Max(1, L.Len()); p += B.Width - 1) Parts.Add(L.Mid(p, B.Width - 1));
